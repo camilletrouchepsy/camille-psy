@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Cabinet de Psychologie' %> - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">Trouche Psy</a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="/" class="<%= page === 'accueil' ? 'active' : '' %>">Accueil</a></li>
+                <li><a href="/presentation" class="<%= page === 'presentation' ? 'active' : '' %>">Présentation</a></li>
+                <li><a href="/interventions" class="<%= page === 'interventions' ? 'active' : '' %>">Interventions</a></li>
+                <li><a href="/ressources" class="<%= page === 'ressources' ? 'active' : '' %>">Ressources</a></li>
+                <li><a href="/rendez-vous" class="btn-primary">Prendre RDV</a></li>
+            </ul>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <%- body %>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <h3>Trouche Psy</h3>
+                    <p>
+                        Cabinet de psychologie dédié à votre bien-être mental et émotionnel. 
+                        Un accompagnement bienveillant et professionnel pour vous aider à 
+                        surmonter vos difficultés et à vous épanouir.
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h4>Navigation</h4>
+                    <ul class="footer-links">
+                        <li><a href="/">Accueil</a></li>
+                        <li><a href="/presentation">Présentation</a></li>
+                        <li><a href="/interventions">Interventions</a></li>
+                        <li><a href="/ressources">Ressources</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="/interventions">Psychothérapie</a></li>
+                        <li><a href="/interventions">Thérapie de couple</a></li>
+                        <li><a href="/interventions">Gestion du stress</a></li>
+                        <li><a href="/interventions">Développement personnel</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><a href="tel:+33123456789">01 23 45 67 89</a></li>
+                        <li><a href="/cdn-cgi/l/email-protection#42212d2c362321360236302d37212a276f32313b6c2430"><span class="__cf_email__" data-cfemail="a1c2cecfd5c0c2d5e1d5d3ced4c2c9c48cd1d2d88fc7d3">[email&#160;protected]</span></a></li>
+                        <li>Saintes, France</li>
+                        <li><a href="/rendez-vous">Prendre RDV</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Trouche-psy.fr | Tous droits réservés | <a href="#">Mentions Légales</a> | <a href="#">Politique de confidentialité</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script data-c

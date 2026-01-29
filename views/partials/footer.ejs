@@ -1,0 +1,42 @@
+<footer>
+    <div class="footer-container">
+        <div class="footer-content">
+            <div class="footer-about">
+                <h3><%= content?.footer_title?.content_text || 'Trouche Psy' %></h3>
+                <p>
+                    <%= content?.footer_description?.content_text || "Cabinet de psychologie dédié à votre bien-être mental et émotionnel. Un accompagnement bienveillant et professionnel pour vous aider à surmonter vos difficultés et à vous épanouir." %>
+                </p>
+            </div>
+            <div class="footer-section">
+                <h4>Navigation</h4>
+                <ul class="footer-links">
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="/presentation">Présentation</a></li>
+                    <li><a href="/interventions">Interventions</a></li>
+                    <li><a href="/ressources">Ressources</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Services</h4>
+                <ul class="footer-links">
+                    <li><a href="/interventions#psychotherapie">Psychothérapie</a></li>
+                    <li><a href="/interventions#couple">Thérapie de couple</a></li>
+                    <li><a href="/interventions#stress">Gestion du stress</a></li>
+                    <li><a href="/interventions#developpement">Développement personnel</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <ul class="footer-links">
+                    <li><a href="tel:<%= content?.contact_phone?.content_text?.replace(/\s/g, '') || '+33123456789' %>"><%= content?.contact_phone?.content_text || '01 23 45 67 89' %></a></li>
+                    <li><a href="mailto:<%= content?.contact_email?.content_text || 'contact@trouche-psy.fr' %>"><%= content?.contact_email?.content_text || 'contact@trouche-psy.fr' %></a></li>
+                    <li><%= content?.contact_address?.content_text || 'Saintes, France' %></li>
+                    <li><a href="/rendez-vous">Prendre RDV</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Trouche-psy.fr | Tous droits réservés | <a href="#" style="color: inherit;">Mentions Légales</a> | <a href="#" style="color: inherit;">Politique de confidentialité</a></p>
+        </div>
+    </div>
+</footer>

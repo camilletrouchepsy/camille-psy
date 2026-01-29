@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/nav', { page }) %>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1><%= content?.presentation_header_title?.content_text || 'Présentation' %></h1>
+            <p><%= content?.presentation_header_subtitle?.content_text || 'Découvrez mon parcours et mon approche thérapeutique' %></p>
+        </div>
+    </section>
+
+    <!-- About Content -->
+    <section class="about-content">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2><%= content?.presentation_about_title?.content_text || 'Qui suis-je ?' %></h2>
+                    <p>
+                        <%= content?.presentation_about_text1?.content_text || "Psychologue clinicien(ne) diplômé(e) d'État, je pratique depuis plusieurs années dans le domaine de la psychologie et de la psychothérapie. Passionné(e) par l'accompagnement des personnes en souffrance, j'ai développé une expertise dans la prise en charge des troubles anxieux, dépressifs et des difficultés relationnelles." %>
+                    </p>
+                    <p>
+                        <%= content?.presentation_about_text2?.content_text || "Ma pratique s'inscrit dans une approche intégrative, alliant différentes méthodes thérapeutiques pour répondre au mieux aux besoins spécifiques de chaque personne. Je crois fermement en la capacité de chacun à évoluer et à trouver ses propres ressources pour surmonter les épreuves de la vie." %>
+                    </p>
+                </div>
+                <div class="about-image">
+                    <% if (content?.presentation_about_image?.content_text) { %>
+                        <img src="/images/<%= content.presentation_about_image.content_text %>" alt="Psychologue">
+                    <% } else { %>
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80" alt="Psychologue">
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formation Section -->
+    <section class="formation-section">
+        <div class="container">
+            <h2><%= content?.presentation_formation_title?.content_text || 'Formation & Qualifications' %></h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year"><%= content?.formation1_year?.content_text || '2015-2020' %></div>
+                    <div class="timeline-content">
+                        <h3><%= content?.formation1_title?.content_text || 'Master 2 en Psychologie Clinique' %></h3>
+                        <p><%= content?.formation1_description?.content_text || 'Université [Nom de l\'Université] - Spécialisation en psychopathologie et psychothérapie' %></p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><%= content?.formation2_year?.content_text || '2020-2022' %></div>
+                    <div class="timeline-content">
+                        <h3><%= content?.formation2_title?.content_text || 'Formation en Thérapies Comportementales et Cognitives' %></h3>
+                        <p><%= content?.formation2_description?.content_text || 'Institut de formation agréé - Certification en TCC' %></p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><%= content?.formation3_year?.content_text || '2022-2024' %></div>
+                    <div class="timeline-content">
+                        <h3><%= content?.formation3_title?.content_text || 'Formation en Thérapie de Couple et Familiale' %></h3>
+                        <p><%= content?.formation3_description?.content_text || 'Formation continue - Approche systémique' %></p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><%= content?.formation4_year?.content_text || 'Depuis 2024' %></div>
+                    <div class="timeline-content">
+                        <h3><%= content?.formation4_title?.content_text || 'Formation continue en Mindfulness (Pleine Conscience)' %></h3>
+                        <p><%= content?.formation4_description?.content_text || 'Programme MBSR - Gestion du stress par la pleine conscience' %></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Philosophy Section -->
+    <section class="philosophy-section">
+        <div class="container">
+            <h2><%= content?.presentation_philosophy_title?.content_text || 'Ma Philosophie' %></h2>
+            <div class="philosophy-grid">
+                <div class="philosophy-card">
+                    <h3><%= content?.philosophy1_icon?.content_text || '🌱' %> <%= content?.philosophy1_title?.content_text || 'Approche Humaniste' %></h3>
+                    <p><%= content?.philosophy1_text?.content_text || 'Je considère chaque personne dans sa globalité, avec ses forces et ses faiblesses. Mon rôle est de vous accompagner avec bienveillance dans votre cheminement personnel, en respectant votre rythme et vos choix.' %></p>
+                </div>
+                <div class="philosophy-card">
+                    <h3><%= content?.philosophy2_icon?.content_text || '🤝' %> <%= content?.philosophy2_title?.content_text || 'Relation Thérapeutique' %></h3>
+                    <p><%= content?.philosophy2_text?.content_text || 'La qualité de la relation thérapeutique est au cœur de mon travail. Je m\'engage à créer un espace sécurisant où vous pourrez vous exprimer librement, sans jugement, dans la confidentialité la plus totale.' %></p>
+                </div>
+                <div class="philosophy-card">
+                    <h3><%= content?.philosophy3_icon?.content_text || '🎯' %> <%= content?.philosophy3_title?.content_text || 'Approche Personnalisée' %></h3>
+                    <p><%= content?.philosophy3_text?.content_text || 'Chaque personne est unique. C\'est pourquoi j\'adapte ma méthode de travail à vos besoins spécifiques, en puisant dans différentes approches thérapeutiques pour vous offrir l\'accompagnement le plus adapté.' %></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

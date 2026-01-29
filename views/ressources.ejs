@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ressources - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/nav', { page }) %>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1><%= content?.ressources_header_title?.content_text || 'Ressources' %></h1>
+            <p><%= content?.ressources_header_subtitle?.content_text || 'Articles, conseils et outils pour votre bien-être' %></p>
+        </div>
+    </section>
+
+    <!-- Blog Articles -->
+    <section class="blog-articles">
+        <div class="container">
+            <div class="blog-grid-full">
+                <article class="blog-card-full">
+                    <div class="blog-image-full">
+                        <% if (content?.article1_image?.content_text) { %>
+                            <img src="/images/<%= content.article1_image.content_text %>" alt="<%= content?.article1_title?.content_text || 'Article' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=800&q=80" alt="Anxiété">
+                        <% } %>
+                    </div>
+                    <div class="blog-content-full">
+                        <div class="blog-meta">
+                            <span class="blog-date"><%= content?.article1_date?.content_text || '15 Janvier 2026' %></span>
+                            <span class="blog-category"><%= content?.article1_category?.content_text || 'Santé mentale' %></span>
+                        </div>
+                        <h2><%= content?.article1_title?.content_text || 'Comprendre et gérer l\'anxiété au quotidien' %></h2>
+                        <% 
+                        const article1Text = content?.article1_text?.content_text || 'L\'anxiété est une réaction naturelle de notre corps face à une situation perçue comme menaçante ou stressante. Si elle peut être utile dans certains contextes (en nous préparant à réagir face au danger), elle devient problématique lorsqu\'elle est excessive ou chronique.|Il existe plusieurs techniques efficaces pour gérer l\'anxiété au quotidien. La respiration profonde, par exemple, permet d\'activer le système nerveux parasympathique et de calmer les réactions physiques de l\'anxiété. La pratique régulière de la pleine conscience aide également à prendre du recul par rapport aux pensées anxieuses et à les observer sans jugement.|Les thérapies comportementales et cognitives (TCC) ont démontré leur efficacité dans le traitement des troubles anxieux. Elles permettent d\'identifier les pensées automatiques négatives, de les remettre en question et de développer des stratégies d\'adaptation plus fonctionnelles.';
+                        article1Text.split('|').forEach(paragraph => { %>
+                            <p><%= paragraph.trim() %></p>
+                        <% }); %>
+                        <div class="blog-tags">
+                            <% 
+                            const article1Tags = content?.article1_tags?.content_text || '#anxiété|#gestiondustress|#TCC';
+                            article1Tags.split('|').forEach(tag => { %>
+                                <span><%= tag.trim() %></span>
+                            <% }); %>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="blog-card-full">
+                    <div class="blog-image-full">
+                        <% if (content?.article2_image?.content_text) { %>
+                            <img src="/images/<%= content.article2_image.content_text %>" alt="<%= content?.article2_title?.content_text || 'Article' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1515191107209-c28698631303?w=800&q=80" alt="Méditation">
+                        <% } %>
+                    </div>
+                    <div class="blog-content-full">
+                        <div class="blog-meta">
+                            <span class="blog-date"><%= content?.article2_date?.content_text || '8 Janvier 2026' %></span>
+                            <span class="blog-category"><%= content?.article2_category?.content_text || 'Pleine conscience' %></span>
+                        </div>
+                        <h2><%= content?.article2_title?.content_text || 'Les bienfaits de la méditation de pleine conscience' %></h2>
+                        <% 
+                        const article2Text = content?.article2_text?.content_text || 'La méditation de pleine conscience, ou mindfulness, consiste à porter intentionnellement son attention sur l\'instant présent, sans jugement. Cette pratique millénaire, aujourd\'hui validée par de nombreuses études scientifiques, offre de multiples bénéfices pour la santé mentale et physique.|Les recherches ont démontré que la pratique régulière de la méditation de pleine conscience permet de réduire significativement le stress, l\'anxiété et les symptômes dépressifs. Elle améliore également la qualité du sommeil, la concentration et la régulation émotionnelle.|Pour débuter, nul besoin de longues heures de pratique. Commencer par 5 à 10 minutes par jour suffit. L\'essentiel est la régularité. Vous pouvez commencer par observer votre respiration, en portant attention aux sensations de l\'air qui entre et sort de vos narines, au mouvement de votre abdomen.';
+                        article2Text.split('|').forEach(paragraph => { %>
+                            <p><%= paragraph.trim() %></p>
+                        <% }); %>
+                        <div class="blog-tags">
+                            <% 
+                            const article2Tags = content?.article2_tags?.content_text || '#méditation|#pleineconscienceconsciousness|#bienêtre';
+                            article2Tags.split('|').forEach(tag => { %>
+                                <span><%= tag.trim() %></span>
+                            <% }); %>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="blog-card-full">
+                    <div class="blog-image-full">
+                        <% if (content?.article3_image?.content_text) { %>
+                            <img src="/images/<%= content.article3_image.content_text %>" alt="<%= content?.article3_title?.content_text || 'Article' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80" alt="Estime de soi">
+                        <% } %>
+                    </div>
+                    <div class="blog-content-full">
+                        <div class="blog-meta">
+                            <span class="blog-date"><%= content?.article3_date?.content_text || '1 Janvier 2026' %></span>
+                            <span class="blog-category"><%= content?.article3_category?.content_text || 'Développement personnel' %></span>
+                        </div>
+                        <h2><%= content?.article3_title?.content_text || 'Cultiver l\'estime de soi' %></h2>
+                        <% 
+                        const article3Text = content?.article3_text?.content_text || 'L\'estime de soi est le regard que nous portons sur nous-mêmes, la valeur que nous nous accordons. Elle se construit tout au long de la vie, influencée par nos expériences, nos relations et nos réussites comme nos échecs.|Une bonne estime de soi ne signifie pas se croire parfait, mais plutôt s\'accepter avec ses forces et ses faiblesses. C\'est reconnaître sa valeur intrinsèque en tant qu\'être humain, indépendamment de ses performances ou du regard des autres.|Pour renforcer votre estime de soi, commencez par identifier vos qualités et vos réussites, même les plus petites. Pratiquez l\'auto-compassion : parlez-vous comme vous parleriez à un ami cher. Fixez-vous des objectifs réalistes et célébrez vos progrès. N\'hésitez pas à demander de l\'aide si nécessaire.';
+                        article3Text.split('|').forEach(paragraph => { %>
+                            <p><%= paragraph.trim() %></p>
+                        <% }); %>
+                        <div class="blog-tags">
+                            <% 
+                            const article3Tags = content?.article3_tags?.content_text || '#estime|#confiance|#développement';
+                            article3Tags.split('|').forEach(tag => { %>
+                                <span><%= tag.trim() %></span>
+                            <% }); %>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ressources Utiles -->
+    <section class="resources-section">
+        <div class="container">
+            <h2>Ressources Utiles</h2>
+            <div class="resources-grid">
+                <div class="resource-card">
+                    <h3>📚 Livres recommandés</h3>
+                    <ul>
+                        <li>"L'art de la méditation" - Matthieu Ricard</li>
+                        <li>"Imparfaits, libres et heureux" - Christophe André</li>
+                        <li>"La force des émotions" - François Lelord & Christophe André</li>
+                        <li>"Vivre en pleine conscience" - Thich Nhat Hanh</li>
+                    </ul>
+                </div>
+
+                <div class="resource-card">
+                    <h3>🎧 Podcasts</h3>
+                    <ul>
+                        <li>"Les Maux Bleus" - France Culture</li>
+                        <li>"Emotions" - Louie Media</li>
+                        <li>"Psychologue et moi" - Psychologue.net</li>
+                        <li>"Méta de Choc" - Stéphanie Haberkorn</li>
+                    </ul>
+                </div>
+
+                <div class="resource-card">
+                    <h3>🔗 Associations</h3>
+                    <ul>
+                        <li>SOS Amitié - 09 72 39 40 50</li>
+                        <li>Fil Santé Jeunes - 0800 235 236</li>
+                        <li>Croix-Rouge Écoute - 0800 858 858</li>
+                        <li>SOS Dépression - 0892 70 12 38</li>
+                    </ul>
+                </div>
+
+                <div class="resource-card">
+                    <h3>🧘 Exercices pratiques</h3>
+                    <ul>
+                        <li>Respiration abdominale (5 minutes/jour)</li>
+                        <li>Journal de gratitude quotidien</li>
+                        <li>Méditation guidée (applications recommandées)</li>
+                        <li>Promenade en pleine conscience</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

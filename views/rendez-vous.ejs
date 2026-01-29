@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prendre Rendez-vous - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/nav', { page }) %>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1>Prendre Rendez-vous</h1>
+            <p>Choisissez votre créneau disponible</p>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section class="booking-section">
+        <div class="container">
+            <% if (success) { %>
+                <div class="alert alert-success">
+                    ✅ Votre rendez-vous a été réservé avec succès ! Vous recevrez une confirmation par email.
+                </div>
+            <% } %>
+
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    ❌ <%= error %>
+                </div>
+            <% } %>
+
+            <div class="booking-grid">
+                <!-- Calendrier des créneaux -->
+                <div class="booking-calendar">
+                    <h2>Créneaux disponibles</h2>
+                    
+                    <% if (Object.keys(slotsByDate).length === 0) { %>
+                        <div class="no-slots">
+                            <p>🗓️ Aucun créneau disponible pour le moment.</p>
+                            <p>Veuillez réessayer ultérieurement ou me contacter directement.</p>
+                        </div>
+                    <% } else { %>
+                        <div class="calendar-container">
+                            <% Object.keys(slotsByDate).forEach(date => { %>
+                                <div class="date-group">
+                                    <h3 class="date-header">
+                                        <%= new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { 
+                                            weekday: 'long', 
+                                            year: 'numeric', 
+                                            month: 'long', 
+                                            day: 'numeric' 
+                                        }) %>
+                                    </h3>
+                                    <div class="time-slots">
+                                        <% slotsByDate[date].forEach(slot => { %>
+                                            <button 
+                                                class="time-slot" 
+                                                data-slot-id="<%= slot.id %>"
+                                                data-date="<%= slot.date %>"
+                                                data-time="<%= slot.time %>"
+                                                onclick="selectSlot(this)"
+                                            >
+                                                <%= slot.time %>
+                                            </button>
+                                        <% }); %>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- Formulaire de réservation -->
+                <div class="booking-form-container">
+                    <div class="booking-form-wrapper">
+                        <h2>Vos informations</h2>
+                        <div id="slot-selected-info" class="slot-info" style="display: none;">
+                            <p>📅 <strong id="selected-date-display"></strong></p>
+                            <p>🕐 <strong id="selected-time-display"></strong></p>
+                        </div>
+
+                        <form id="bookingForm">
+                            <input type="hidden" id="selectedSlotId" name="slotId">
+                            
+                            <div class="form-group">
+                                <label for="name">Nom complet *</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email *</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Téléphone *</label>
+                                <input type="tel" id="phone" name="phone" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="consultation_type">Type de consultation *</label>
+                                <select id="consultation_type" name="consultation_type" required>
+                                    <option value="">-- Choisissez un type --</option>
+                                    <option value="individuel">Consultation individuelle</option>
+                                    <option value="couple">Thérapie de couple</option>
+                                    <option value="famille">Thérapie familiale</option>
+                                    <option value="groupe">Thérapie de groupe</option>
+                                    <option value="parcours_psy">Parcours PSY (remboursement)</option>
+                                    <option value="distanciel">Consultation en distanciel (visio)</option>
+                                </select>
+                                <small style="color: #666; font-size: 0.9rem; margin-top: 0.5rem; display: block;">
+                                    💡 Pour une consultation en visio, un lien vous sera envoyé par email après paiement.
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="message">Message (optionnel)</label>
+                                <textarea id="message" name="message" rows="4" placeholder="Motif de consultation, questions particulières..."></textarea>
+                            </div>
+
+                            <div class="form-notice">
+                                <p>
+                                    ⚠️ En réservant ce rendez-vous, vous acceptez de recevoir une confirmation par email 
+                                    et un rappel 24h avant la séance.
+                                </p>
+                            </div>
+
+                            <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                                Confirmer le rendez-vous
+                            </button>
+                        </form>
+
+                        <div class="contact-alternative">
+                            <p><strong>Vous préférez nous contacter directement ?</strong></p>
+                            <p>📞 <a href="tel:+33123456789">01 23 45 67 89</a></p>
+                            <p>✉️ <a href="/cdn-cgi/l/email-protection#43202c2d372220370337312c36202b266e33303a6d2531"><span class="__cf_email__" data-cfemail="1c7f7372687d7f685c686e73697f7479316c6f65327a6e">[email&#160;protected]</span></a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        console.log('🔍 Script rendez-vous chargé');
+        let selectedSlotData = null;
+        let isSubmitting = false; // Protection contre double soumission
+
+        function selectSlot(button) {
+            console.log('🎯 selectSlot appelée avec:', button);
+            
+            try {
+                // Retirer la sélection précédente
+                const allSlots = document.querySelectorAll('.time-slot');
+                console.log('📋 Nombre de créneaux trouvés:', allSlots.length);
+                
+                allSlots.forEach(slot => {
+                    slot.classList.remove('selected');
+                });
+
+                // Sélectionner le nouveau créneau
+                button.classList.add('selected');
+                console.log('✅ Classe "selected" ajoutée');
+
+                // Récupérer les données
+                selectedSlotData = {
+                    id: button.dataset.slotId,
+                    date: button.dataset.date,
+                    time: button.dataset.time
+                };
+                console.log('📦 Données sélectionnées:', selectedSlotData);
+
+                // Afficher les infos de sélection
+                const dateDisplay = new Date(selectedSlotData.date + 'T12:00:00').toLocaleDateString('fr-FR', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                document.getElementById('selected-date-display').textContent = dateDisplay;
+                document.getElementById('selected-time-display').textContent = selectedSlotData.time;
+                document.getElementById('slot-selected-info').style.display = 'block';
+                document.getElementById('selectedSlotId').value = selectedSlotData.id;
+                document.getElementById('submitBtn').disabled = false;
+                
+                console.log('✅ Interface mise à jour, bouton activé');
+
+                // Scroll vers le formulaire sur mobile
+                if (window.innerWidth < 768) {
+                    document.querySelector('.booking-form-container').scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start' 
+                    });
+                }
+            } catch (error) {
+                console.error('❌ ERREUR dans selectSlot:', error);
+                alert('Une erreur est survenue. Veuillez rafraîchir la page.');
+            }
+        }
+
+        async function submitBooking(event) {
+            event.preventDefault();
+            
+            // Protection contre double soumission
+            if (isSubmitting) {
+                console.log('⚠️ Soumission déjà en cours, annulation');
+                return;
+            }
+
+            if (!selectedSlotData) {
+                alert('Veuillez sélectionner un créneau');
+                return;
+            }
+            
+            isSubmitting = true; // Verrouiller
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Réservation en cours...';
+
+            const formData = {
+                slotId: selectedSlotData.id,
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                consultation_type: document.getElementById('consultation_type').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                const response = await fetch('/api/book-appointment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Succès - rediriger avec message
+                    window.location.href = '/rendez-vous?success=1';
+                } else {
+                    alert(data.error || 'Une erreur est survenue');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                    isSubmitting = false; // Déverrouiller en cas d'erreur
+                }
+            } catch (error) {
+                console.error('❌ Erreur lors de la réservation:', error);
+                alert('Une erreur est survenue. Veuillez réessayer.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+                isSubmitting = false; // Déverrouiller en cas d'erreur
+            }
+        }
+
+        // Attacher l'événement au formulaire
+        document.getElementById('bookingForm').addEventListener('submit', submitBooking);
+        
+        // Test au chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('✅ Page rendez-vous chargée');
+            console.log('🔍 Fonction selectSlot:', typeof selectSlot);
+            
+            const slots = document.querySelectorAll('.time-slot');
+            console.log('📋 Nombre de créneaux trouvés:', slots.length);
+            
+            if (slots.length === 0) {
+                console.warn('⚠️ Aucun créneau disponible');
+            }
+        });
+    </script>
+</body>
+</html>

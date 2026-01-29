@@ -1,0 +1,18 @@
+<nav>
+    <div class="nav-container">
+        <a href="/" class="logo"><%= content?.site_name?.content_text || 'Trouche Psy' %></a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="/" class="<%= page === 'accueil' ? 'active' : '' %>">Accueil</a></li>
+            <li><a href="/presentation" class="<%= page === 'presentation' ? 'active' : '' %>">Présentation</a></li>
+            <li><a href="/interventions" class="<%= page === 'interventions' ? 'active' : '' %>">Interventions/Tarif</a></li>
+            <li><a href="/mon-parcours-psy" class="<%= page === 'mon-parcours-psy' ? 'active' : '' %>">Mon Parcours Psy</a></li>
+            <li><a href="/ressources" class="<%= page === 'ressources' ? 'active' : '' %>">Ressources</a></li>
+            <li><a href="/rendez-vous" class="btn-primary">Prendre RDV</a></li>
+        </ul>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</nav>

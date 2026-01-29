@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Parcours Psy - Remboursements - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/nav', { page }) %>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1><%= content?.parcours_header_title?.content_text || 'Mon Parcours Psy' %></h1>
+            <p><%= content?.parcours_header_subtitle?.content_text || 'Vos séances peuvent être remboursées' %></p>
+        </div>
+    </section>
+
+    <!-- Content Section -->
+    <section class="section">
+        <div class="container">
+            <div class="content-grid">
+                <!-- Main Content -->
+                <div class="main-content">
+                    <div class="card-primary">
+                        <div class="icon-large"><%= content?.parcours_intro_icon?.content_text || '💚' %></div>
+                        <h2><%= content?.parcours_intro_title?.content_text || 'Le dispositif "Mon soutien psy"' %></h2>
+                        <p class="lead">
+                            <%= content?.parcours_intro_text?.content_text || 'Depuis avril 2022, l\'Assurance Maladie propose un dispositif de remboursement des consultations de psychologues pour les personnes âgées de 3 ans et plus.' %>
+                        </p>
+                    </div>
+
+                    <div class="content-block">
+                        <h3><%= content?.parcours_steps_title?.content_text || 'Comment ça fonctionne ?' %></h3>
+                        <div class="steps">
+                            <div class="step-card">
+                                <div class="step-number">1</div>
+                                <h4><%= content?.parcours_step1_title?.content_text || 'Consultez votre médecin' %></h4>
+                                <p><%= content?.parcours_step1_text?.content_text || 'Prenez rendez-vous avec votre médecin traitant qui évaluera votre situation et vous prescrira des séances si nécessaire.' %></p>
+                            </div>
+
+                            <div class="step-card">
+                                <div class="step-number">2</div>
+                                <h4><%= content?.parcours_step2_title?.content_text || 'Première séance d\'évaluation' %></h4>
+                                <p><%= content?.parcours_step2_text?.content_text || 'Cette séance permet d\'évaluer vos besoins et de définir le suivi adapté.' %></p>
+                            </div>
+
+                            <div class="step-card">
+                                <div class="step-number">3</div>
+                                <h4><%= content?.parcours_step3_title?.content_text || 'Jusqu\'à 8 séances remboursées' %></h4>
+                                <p><%= content?.parcours_step3_text?.content_text || 'Vous bénéficiez de la prise en charge de 7 séances de suivi après l\'évaluation initiale.' %></p>
+                            </div>
+
+                            <div class="step-card">
+                                <div class="step-number">4</div>
+                                <h4><%= content?.parcours_step4_title?.content_text || 'Remboursement automatique' %></h4>
+                                <p><%= content?.parcours_step4_text?.content_text || 'Les séances sont remboursées à 60% par l\'Assurance Maladie, le reste par votre mutuelle.' %></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-block">
+                        <h3><%= content?.parcours_tarifs_title?.content_text || 'Tarifs des séances remboursées' %></h3>
+                        <div class="tarif-grid">
+                            <div class="tarif-card">
+                                <h4><%= content?.parcours_tarif1_title?.content_text || 'Séance d\'évaluation' %></h4>
+                                <div class="price"><%= content?.parcours_tarif1_price?.content_text || '40€' %></div>
+                                <p><%= content?.parcours_tarif1_text?.content_text || 'Remboursée à 60% par l\'Assurance Maladie' %></p>
+                            </div>
+                            <div class="tarif-card">
+                                <h4><%= content?.parcours_tarif2_title?.content_text || 'Séances de suivi' %></h4>
+                                <div class="price"><%= content?.parcours_tarif2_price?.content_text || '30€' %></div>
+                                <p><%= content?.parcours_tarif2_text?.content_text || 'Remboursées à 60% par l\'Assurance Maladie' %></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-block">
+                        <h3><%= content?.parcours_conditions_title?.content_text || 'Conditions d\'accès' %></h3>
+                        <ul class="check-list">
+                            <% 
+                            const conditions = content?.parcours_conditions_list?.content_text || 'Être âgé de 3 ans ou plus|Avoir une prescription du médecin traitant|Consulter un psychologue conventionné|Souffrir de troubles psychiques d\'intensité légère à modérée';
+                            conditions.split('|').forEach(item => { %>
+                                <li><%= item.trim() %></li>
+                            <% }); %>
+                        </ul>
+                    </div>
+
+                    <div class="alert-info">
+                        <h4><%= content?.parcours_alert_title?.content_text || '📋 Important' %></h4>
+                        <p>
+                            <%= content?.parcours_alert_text?.content_text || 'Le dispositif Mon soutien psy s\'adresse aux personnes présentant des troubles d\'intensité légère à modérée. Pour des troubles plus sévères, votre médecin vous orientera vers un psychiatre.' %>
+                        </p>
+                    </div>
+
+                    <div class="cta-block">
+                        <h3><%= content?.parcours_more_title?.content_text || 'Plus d\'informations' %></h3>
+                        <p><%= content?.parcours_more_text?.content_text || 'Pour en savoir plus sur le dispositif et vérifier votre éligibilité :' %></p>
+                        <div class="button-group">
+                            <a href="<%= content?.parcours_more_url?.content_text || 'https://www.ameli.fr/assure/remboursements/rembourse/remboursement-seance-psychologue-mon-soutien-psy' %>" 
+                               target="_blank" 
+                               rel="noopener noreferrer" 
+                               class="btn-primary">
+                                📄 Consulter le site Ameli
+                            </a>
+                            <a href="/rendez-vous" class="btn-secondary">
+                                📅 Prendre rendez-vous
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-card">
+                        <h3><%= content?.parcours_sidebar1_title?.content_text || 'Besoin d\'aide ?' %></h3>
+                        <p><%= content?.parcours_sidebar1_text?.content_text || 'N\'hésitez pas à me contacter pour toute question concernant le dispositif Mon soutien psy.' %></p>
+                        <a href="tel:+33123456789" class="btn-outline">📞 Appelez-moi</a>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h3><%= content?.parcours_sidebar2_title?.content_text || 'En bref' %></h3>
+                        <div class="quick-facts">
+                            <div class="fact">
+                                <strong><%= content?.parcours_fact1_number?.content_text || '8 séances' %></strong>
+                                <span><%= content?.parcours_fact1_text?.content_text || 'par personne et par an' %></span>
+                            </div>
+                            <div class="fact">
+                                <strong><%= content?.parcours_fact2_number?.content_text || '60%' %></strong>
+                                <span><%= content?.parcours_fact2_text?.content_text || 'remboursés par l\'Assurance Maladie' %></span>
+                            </div>
+                            <div class="fact">
+                                <strong><%= content?.parcours_fact3_number?.content_text || '40%' %></strong>
+                                <span><%= content?.parcours_fact3_text?.content_text || 'pris en charge par votre mutuelle' %></span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

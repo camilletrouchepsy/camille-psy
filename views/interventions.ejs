@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interventions - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/nav', { page }) %>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1><%= content?.interventions_header_title?.content_text || 'Mes Interventions' %></h1>
+            <p><%= content?.interventions_header_subtitle?.content_text || 'Des accompagnements adaptés à vos besoins' %></p>
+        </div>
+    </section>
+
+    <!-- Services Details -->
+    <section class="services-details">
+        <div class="container">
+            <!-- Psychothérapie Individuelle -->
+            <div class="service-detail" id="psychotherapie">
+                <div class="service-detail-grid">
+                    <div class="service-detail-image">
+                        <% if (content?.service_detail1_image?.content_text) { %>
+                            <img src="/images/<%= content.service_detail1_image.content_text %>" alt="<%= content?.service_detail1_title?.content_text || 'Psychothérapie' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=800&q=80" alt="Psychothérapie individuelle">
+                        <% } %>
+                    </div>
+                    <div class="service-detail-content">
+                        <h2><%= content?.service_detail1_title?.content_text || 'Psychothérapie Individuelle' %></h2>
+                        <p class="service-intro">
+                            <%= content?.service_detail1_intro?.content_text || 'Un accompagnement personnalisé pour surmonter vos difficultés psychologiques et émotionnelles, retrouver un équilibre de vie et développer votre potentiel.' %>
+                        </p>
+                        
+                        <h3>Pour qui ?</h3>
+                        <ul>
+                            <% 
+                            const forWho1 = content?.service_detail1_for_who?.content_text || 'Personnes souffrant d\'anxiété, de stress chronique ou d\'angoisse|Troubles dépressifs, humeur basse, perte de motivation|Difficultés relationnelles et conflits interpersonnels|Traumatismes psychologiques et événements de vie difficiles|Questionnements existentiels et recherche de sens';
+                            forWho1.split('|').forEach(item => { %>
+                                <li><%= item.trim() %></li>
+                            <% }); %>
+                        </ul>
+
+                        <h3><%= content?.service_detail1_how_title?.content_text || 'Comment se déroule l\'accompagnement ?' %></h3>
+                        <p>
+                            <%= content?.service_detail1_how_text?.content_text || 'Les séances durent généralement 50 minutes et se déroulent à un rythme adapté à vos besoins (hebdomadaire, bimensuel). Lors de la première séance, nous faisons le point sur votre situation, vos attentes et définissons ensemble les objectifs thérapeutiques.' %>
+                        </p>
+
+                        <a href="/rendez-vous" class="btn-service">Prendre rendez-vous</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thérapie de Couple -->
+            <div class="service-detail reverse" id="couple">
+                <div class="service-detail-grid">
+                    <div class="service-detail-content">
+                        <h2><%= content?.service_detail2_title?.content_text || 'Thérapie de Couple et Familiale' %></h2>
+                        <p class="service-intro">
+                            <%= content?.service_detail2_intro?.content_text || 'Un espace neutre et bienveillant pour améliorer la communication, résoudre les conflits et renforcer les liens affectifs au sein du couple ou de la famille.' %>
+                        </p>
+                        
+                        <h3>Pour qui ?</h3>
+                        <ul>
+                            <% 
+                            const forWho2 = content?.service_detail2_for_who?.content_text || 'Couples en difficulté de communication|Conflits récurrents et incompréhensions|Crises relationnelles (infidélité, séparation envisagée)|Familles confrontées à des tensions intergénérationnelles|Difficultés dans l\'éducation des enfants';
+                            forWho2.split('|').forEach(item => { %>
+                                <li><%= item.trim() %></li>
+                            <% }); %>
+                        </ul>
+
+                        <h3><%= content?.service_detail2_how_title?.content_text || 'L\'approche systémique' %></h3>
+                        <p>
+                            <%= content?.service_detail2_how_text?.content_text || 'Je travaille avec une approche systémique qui considère les interactions entre les membres du couple ou de la famille. L\'objectif est de comprendre les dynamiques relationnelles et de trouver ensemble de nouvelles façons de fonctionner ensemble.' %>
+                        </p>
+
+                        <a href="/rendez-vous" class="btn-service">Prendre rendez-vous</a>
+                    </div>
+                    <div class="service-detail-image">
+                        <% if (content?.service_detail2_image?.content_text) { %>
+                            <img src="/images/<%= content.service_detail2_image.content_text %>" alt="<%= content?.service_detail2_title?.content_text || 'Thérapie de couple' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=800&q=80" alt="Thérapie de couple">
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gestion du Stress -->
+            <div class="service-detail" id="stress">
+                <div class="service-detail-grid">
+                    <div class="service-detail-image">
+                        <% if (content?.service_detail3_image?.content_text) { %>
+                            <img src="/images/<%= content.service_detail3_image.content_text %>" alt="<%= content?.service_detail3_title?.content_text || 'Gestion du stress' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&q=80" alt="Gestion du stress">
+                        <% } %>
+                    </div>
+                    <div class="service-detail-content">
+                        <h2><%= content?.service_detail3_title?.content_text || 'Gestion du Stress et des Émotions' %></h2>
+                        <p class="service-intro">
+                            <%= content?.service_detail3_intro?.content_text || 'Apprenez à identifier, comprendre et gérer vos émotions grâce à des techniques concrètes et des outils pratiques issus des thérapies comportementales et de la pleine conscience.' %>
+                        </p>
+                        
+                        <h3>Techniques proposées</h3>
+                        <ul>
+                            <% 
+                            const forWho3 = content?.service_detail3_for_who?.content_text || 'Exercices de relaxation et de respiration|Méditation de pleine conscience (Mindfulness)|Techniques de gestion de l\'anxiété (TCC)|Restructuration cognitive des pensées stressantes|Développement de stratégies d\'adaptation (coping)';
+                            forWho3.split('|').forEach(item => { %>
+                                <li><%= item.trim() %></li>
+                            <% }); %>
+                        </ul>
+
+                        <h3><%= content?.service_detail3_how_title?.content_text || 'Les bénéfices' %></h3>
+                        <p>
+                            <%= content?.service_detail3_how_text?.content_text || 'Ces approches vous permettront de mieux gérer votre stress au quotidien, d\'améliorer votre bien-être émotionnel, de développer votre résilience et de retrouver un sentiment de calme et de contrôle dans votre vie.' %>
+                        </p>
+
+                        <a href="/rendez-vous" class="btn-service">Prendre rendez-vous</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Développement Personnel -->
+            <div class="service-detail reverse" id="developpement">
+                <div class="service-detail-grid">
+                    <div class="service-detail-content">
+                        <h2><%= content?.service_detail4_title?.content_text || 'Développement Personnel' %></h2>
+                        <p class="service-intro">
+                            <%= content?.service_detail4_intro?.content_text || 'Un accompagnement pour mieux vous connaître, identifier vos ressources internes et atteindre vos objectifs personnels et professionnels.' %>
+                        </p>
+                        
+                        <h3>Domaines d'intervention</h3>
+                        <ul>
+                            <% 
+                            const forWho4 = content?.service_detail4_for_who?.content_text || 'Manque de confiance en soi|Questionnements sur l\'orientation professionnelle|Besoin de clarifier ses valeurs et priorités|Souhait de développer son potentiel|Transitions de vie importantes';
+                            forWho4.split('|').forEach(item => { %>
+                                <li><%= item.trim() %></li>
+                            <% }); %>
+                        </ul>
+
+                        <h3><%= content?.service_detail4_how_title?.content_text || 'Une démarche personnalisée' %></h3>
+                        <p>
+                            <%= content?.service_detail4_how_text?.content_text || 'Ensemble, nous travaillons à l\'identification de vos forces, à la définition d\'objectifs clairs et à la mise en place d\'actions concrètes pour avancer vers la vie que vous souhaitez mener.' %>
+                        </p>
+
+                        <a href="/rendez-vous" class="btn-service">Prendre rendez-vous</a>
+                    </div>
+                    <div class="service-detail-image">
+                        <% if (content?.service_detail4_image?.content_text) { %>
+                            <img src="/images/<%= content.service_detail4_image.content_text %>" alt="<%= content?.service_detail4_title?.content_text || 'Développement personnel' %>">
+                        <% } else { %>
+                            <img src="https://images.unsplash.com/photo-1527689368864-3a821dbccc34?w=800&q=80" alt="Développement personnel">
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tarifs Section -->
+    <section class="tarifs-section">
+        <div class="container">
+            <h2><%= content?.tarifs_title?.content_text || 'Tarifs & Modalités' %></h2>
+            <div class="tarifs-grid">
+                <!-- Tarif 1 -->
+                <div class="tarif-card">
+                    <h3><%= content?.tarif1_title?.content_text || 'Séance Individuelle' %></h3>
+                    <div class="price"><%= content?.tarif1_price?.content_text || '60€' %></div>
+                    <p class="duration"><%= content?.tarif1_duration?.content_text || '50 minutes' %></p>
+                    <ul>
+                        <% 
+                        const features1 = content?.tarif1_features?.content_text || 'Première consultation|Suivi thérapeutique|Bilan et évaluation';
+                        features1.split('|').forEach(item => { %>
+                            <li><%= item.trim() %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+                
+                <!-- Tarif 2 (Featured) -->
+                <div class="tarif-card<%= content?.tarif2_featured?.content_text === 'true' ? ' featured' : '' %>">
+                    <h3><%= content?.tarif2_title?.content_text || 'Thérapie de Couple' %></h3>
+                    <div class="price"><%= content?.tarif2_price?.content_text || '80€' %></div>
+                    <p class="duration"><%= content?.tarif2_duration?.content_text || '1h15' %></p>
+                    <ul>
+                        <% 
+                        const features2 = content?.tarif2_features?.content_text || 'Séance de couple|Thérapie familiale|Suivi régulier';
+                        features2.split('|').forEach(item => { %>
+                            <li><%= item.trim() %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+                
+                <!-- Tarif 3 -->
+                <div class="tarif-card">
+                    <h3><%= content?.tarif3_title?.content_text || 'Consultation en ligne' %></h3>
+                    <div class="price"><%= content?.tarif3_price?.content_text || '55€' %></div>
+                    <p class="duration"><%= content?.tarif3_duration?.content_text || '50 minutes' %></p>
+                    <ul>
+                        <% 
+                        const features3 = content?.tarif3_features?.content_text || 'Visioconférence sécurisée|Même qualité d\'accompagnement|Flexibilité horaire';
+                        features3.split('|').forEach(item => { %>
+                            <li><%= item.trim() %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+            </div>
+            <div class="tarifs-info">
+                <p>
+                    <strong>Remboursement :</strong> <%= content?.tarifs_info_refund?.content_text || 'Les consultations chez un psychologue ne sont pas remboursées par la Sécurité sociale, mais certaines mutuelles proposent une prise en charge partielle. N\'hésitez pas à vous renseigner auprès de votre mutuelle.' %>
+                </p>
+                <p>
+                    <strong>Annulation :</strong> <%= content?.tarifs_info_cancellation?.content_text || 'Toute séance non annulée 48h à l\'avance est due.' %>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

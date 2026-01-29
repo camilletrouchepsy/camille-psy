@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Trouche-psy.fr</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h2>🏥 Trouche Psy</h2>
+                <p>Administration</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#creneaux" class="nav-item active" onclick="showTab('creneaux')">
+                    📅 Créneaux
+                </a>
+                <a href="#reservations" class="nav-item" onclick="showTab('reservations')">
+                    📋 Réservations
+                </a>
+                <a href="#periodes" class="nav-item" onclick="showTab('periodes')">
+                    🚫 Périodes bloquées
+                </a>
+                <a href="#contenu" class="nav-item" onclick="showTab('contenu')">
+                    🏠 Page Accueil
+                </a>
+                <a href="#presentation" class="nav-item" onclick="showTab('presentation')">
+                    📖 Page Présentation
+                </a>
+                <a href="#interventions" class="nav-item" onclick="showTab('interventions')">
+                    💼 Page Interventions
+                </a>
+                <a href="#parcours" class="nav-item" onclick="showTab('parcours')">
+                    📋 Mon Parcours Psy
+                </a>
+                <a href="#ressources" class="nav-item" onclick="showTab('ressources')">
+                    📚 Page Ressources
+                </a>
+                <a href="/admin/logout" class="nav-item logout">
+                    🚪 Déconnexion
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>Gestion des Rendez-vous</h1>
+                <div class="header-actions">
+                    <a href="/" target="_blank" class="btn-secondary">Voir le site</a>
+                </div>
+            </header>
+
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">✅ <%= success %></div>
+            <% } %>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">❌ <%= error %></div>
+            <% } %>
+
+            <!-- Tab: Créneaux -->
+            <div id="tab-creneaux" class="tab-content active">
+                <div class="tab-header">
+                    <h2>📅 Gestion des Créneaux</h2>
+                    <button class="btn-primary" onclick="showModal('modalAddSlot')">
+                        + Ajouter un créneau
+                    </button>
+                </div>
+
+                <div class="cards-row">
+                    <div class="stat-card">
+                        <h3>Créneaux disponibles</h3>
+                        <div class="stat-number"><%= slots.filter(s => s.is_available).length %></div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Créneaux réservés</h3>
+                        <div class="stat-number"><%= slots.filter(s => !s.is_available).length %></div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Statut</th>
+                                <th>Client</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (slots.length === 0) { %>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 2rem;">
+                                        Aucun créneau créé. Commencez par en ajouter !
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% slots.forEach(slot => { %>
+                                    <tr>
+                                        <td><%= new Date(slot.date + 'T12:00:00').toLocaleDateString('fr-FR') %></td>
+                                        <td><%= slot.time %></td>
+                                        <td>
+                                            <% if (slot.is_available) { %>
+                                                <span class="badge badge-success">Disponible</span>
+                                            <% } else { %>
+                                                <span class="badge badge-danger">Réservé</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (slot.client_name) { %>
+                                                <%= slot.client_name %>
+                                            <% } else { %>
+                                                -
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <button 
+                                                class="btn-icon btn-delete" 
+                                                onclick="deleteSlot(<%= slot.id %>)"
+                                                title="Supprimer"
+                                            >
+                                                🗑️
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: Réservations -->
+            <div id="tab-reservations" class="tab-content">
+                <div class="tab-header">
+                    <h2>📋 Réservations</h2>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Client</th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Type</th>
+                                <th>Lien visio</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (bookings.length === 0) { %>
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 2rem;">
+                                        Aucune réservation pour le moment.
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% bookings.forEach(booking => { %>
+                                    <tr>
+                                        <td><%= new Date(booking.date + 'T12:00:00').toLocaleDateString('fr-FR') %></td>
+                                        <td><%= booking.time %></td>
+                                        <td><strong><%= booking.client_name %></strong></td>
+                                        <td><a href="/cdn-cgi/l/email-protection#19253c24397b76767270777e377a75707c776d467c74787075393c27"><%= booking.client_email %></a></td>
+                                        <td><a href="tel:<%= booking.client_phone %>"><%= booking.client_phone %></a></td>
+                                        <td>
+                                            <% 
+                                            const typeLabels = {
+                                                'individuel': '👤 Individuel',
+                                                'couple': '💑 Couple',
+                                                'famille': '👨‍👩‍👧‍👦 Famille',
+                                                'groupe': '👥 Groupe',
+                                                'parcours_psy': '💚 Parcours PSY',
+                                                'distanciel': '💻 Visio'
+                                            };
+                                            const typeLabel = typeLabels[booking.consultation_type] || '👤 Individuel';
+                                            %>
+                                            <span class="badge badge-info"><%= typeLabel %></span>
+                                        </td>
+                                        <td>
+                                            <% if (booking.consultation_type === 'distanciel') { %>
+                                                <% if (booking.daily_room_url) { %>
+                                                    <a href="<%= booking.daily_room_url %>" target="_blank" class="btn-icon" style="background: #10b981; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem;">
+                                                        🎥 Rejoindre
+                                                    </a>
+                                                <% } else { %>
+                                                    <span style="color: #f59e0b; font-size: 0.85rem;">⚠️ À configurer</span>
+                                                <% } %>
+                                            <% } else { %>
+                                                <span style="color: #9ca3af; font-size: 0.85rem;">-</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <button 
+                                                class="btn-icon btn-cancel" 
+                                                onclick="cancelBooking(<%= booking.id %>)"
+                                                title="Annuler la réservation"
+                                            >
+                                                ❌
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: Périodes bloquées -->
+            <div id="tab-periodes" class="tab-content">
+                <div class="tab-header">
+                    <h2>🚫 Périodes Bloquées</h2>
+                    <button class="btn-primary" onclick="showModal('modalBlockDates')">
+                        + Bloquer une période
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Début</th>
+                                <th>Fin</th>
+                                <th>Raison</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (blockedDates.length === 0) { %>
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 2rem;">
+                                        Aucune période bloquée.
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% blockedDates.forEach(blocked => { %>
+                                    <tr>
+                                        <td><%= new Date(blocked.start_date + 'T12:00:00').toLocaleDateString('fr-FR') %></td>
+                                        <td><%= new Date(blocked.end_date + 'T12:00:00').toLocaleDateString('fr-FR') %></td>
+                                        <td><%= blocked.reason || 'Non spécifié' %></td>
+                                        <td>
+                                            <button 
+                                                class="btn-icon btn-delete" 
+                                                onclick="unblockDates(<%= blocked.id %>)"
+                                                title="Débloquer"
+                                            >
+                                                ✅
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: Contenu du site -->
+            <div id="tab-contenu" class="tab-content">
+                <div class="tab-header">
+                    <h2>✏️ Page d'accueil - Éditeur Complet</h2>
+                    <p style="margin-top: 0.5rem; color: #666;">Modifiez tous les éléments de la page d'accueil</p>
+                </div>
+
+                <!-- Sub-tabs for content sections -->
+                <div class="content-subtabs">
+                    <button class="subtab active" onclick="showContentSection('navigation')">🔝 Navigation</button>
+                    <button class="subtab" onclick="showContentSection('hero')">🎨 Hero</button>
+                    <button class="subtab" onclick="showContentSection('about')">📖 À Propos</button>
+                    <button class="subtab" onclick="showContentSection('approach')">💼 Mon Approche</button>
+                    <button class="subtab" onclick="showContentSection('services')">🎯 Services</button>
+                    <button class="subtab" onclick="showContentSection('footer')">📞 Footer</button>
+                </div>
+
+                <!-- NAVIGATION SECTION -->
+                <div id="section-navigation" class="content-subsection active">
+                    <h3>🔝 Navigation</h3>
+                    <div class="content-section">
+                        <div class="content-item">
+                            <label>Nom du site (logo)</label>
+                            <input type="text" id="site_name" class="content-input" placeholder="Trouche Psy">
+                            <button onclick="saveContent('site_name')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HERO SECTION -->
+                <div id="section-hero" class="content-subsection">
+                    <h3>🎨 Section Hero (Bannière principale)</h3>
+                    <div class="content-section">
+                        <div class="content-item">
+                            <label>Sous-titre cabinet</label>
+                            <input type="text" id="home_hero_subtitle_cabinet" class="content-input" placeholder="CABINET DE PSYCHOLOGIE">
+                            <button onclick="saveContent('home_hero_subtitle_cabinet')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre principal</label>
+                            <input type="text" id="home_hero_title" class="content-input" placeholder="Un espace d'écoute...">
+                            <button onclick="saveContent('home_hero_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Description</label>
+                            <textarea id="home_hero_subtitle" class="content-textarea" rows="3" placeholder="Psychologue clinicienne..."></textarea>
+                            <button onclick="saveContent('home_hero_subtitle')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Image de fond</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="home_hero_background" class="content-input" placeholder="hero-background.jpg" readonly style="flex: 1;">
+                                <input type="file" id="home_hero_background_file" accept="image/*" style="display: none;" onchange="handleImageSelect('home_hero_background', 'hero-background.jpg')">
+                                <button onclick="document.getElementById('home_hero_background_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="home_hero_background_upload" onclick="uploadImage('home_hero_background', 'hero-background.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Image de fond pour la page d'accueil (1920x1080px recommandé)
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- À PROPOS SECTION -->
+                <div id="section-about" class="content-subsection">
+                    <h3>📖 Section "À Propos"</h3>
+                    <div class="content-section">
+                        <div class="content-item">
+                            <label>Titre de la section</label>
+                            <input type="text" id="home_about_title" class="content-input" placeholder="Bienvenue sur mon site">
+                            <button onclick="saveContent('home_about_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte de présentation</label>
+                            <textarea id="home_about_text" class="content-textarea" rows="5" placeholder="Psychologue diplômée..."></textarea>
+                            <button onclick="saveContent('home_about_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MON APPROCHE SECTION -->
+                <div id="section-approach" class="content-subsection">
+                    <h3>💼 Section "Mon Approche"</h3>
+                    
+                    <div class="content-section">
+                        <h4>En-tête de section</h4>
+                        <div class="content-item">
+                            <label>Titre de la section</label>
+                            <input type="text" id="home_approach_title" class="content-input" placeholder="Mon Approche">
+                            <button onclick="saveContent('home_approach_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte d'introduction</label>
+                            <textarea id="home_approach_text" class="content-textarea" rows="3" placeholder="Ma pratique..."></textarea>
+                            <button onclick="saveContent('home_approach_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>🤝 Valeur 1 - Bienveillance</h4>
+                        <div class="content-item">
+                            <label>Icône</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="approach_value1_icon" class="content-input" placeholder="approche-bienveillance.png" readonly style="flex: 1;">
+                                <input type="file" id="approach_value1_icon_file" accept="image/*" style="display: none;" onchange="handleImageSelect('approach_value1_icon', 'approche-bienveillance.png')">
+                                <button onclick="document.getElementById('approach_value1_icon_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="approach_value1_icon_upload" onclick="uploadImage('approach_value1_icon', 'approche-bienveillance.png')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Icône/logo pour la valeur (PNG avec transparence recommandé, 128x128px)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="approach_value1_title" class="content-input" placeholder="Bienveillance">
+                            <button onclick="saveContent('approach_value1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="approach_value1_text" class="content-textarea" rows="3" placeholder="Un accueil chaleureux..."></textarea>
+                            <button onclick="saveContent('approach_value1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>🧠 Valeur 2 - Introspection</h4>
+                        <div class="content-item">
+                            <label>Icône</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="approach_value2_icon" class="content-input" placeholder="approche-introspection.png" readonly style="flex: 1;">
+                                <input type="file" id="approach_value2_icon_file" accept="image/*" style="display: none;" onchange="handleImageSelect('approach_value2_icon', 'approche-introspection.png')">
+                                <button onclick="document.getElementById('approach_value2_icon_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="approach_value2_icon_upload" onclick="uploadImage('approach_value2_icon', 'approche-introspection.png')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Icône/logo pour la valeur (PNG avec transparence recommandé, 128x128px)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="approach_value2_title" class="content-input" placeholder="Introspection">
+                            <button onclick="saveContent('approach_value2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="approach_value2_text" class="content-textarea" rows="3" placeholder="Un accompagnement..."></textarea>
+                            <button onclick="saveContent('approach_value2_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>💚 Valeur 3 - Compassion</h4>
+                        <div class="content-item">
+                            <label>Icône</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="approach_value3_icon" class="content-input" placeholder="approche-compassion.png" readonly style="flex: 1;">
+                                <input type="file" id="approach_value3_icon_file" accept="image/*" style="display: none;" onchange="handleImageSelect('approach_value3_icon', 'approche-compassion.png')">
+                                <button onclick="document.getElementById('approach_value3_icon_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="approach_value3_icon_upload" onclick="uploadImage('approach_value3_icon', 'approche-compassion.png')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Icône/logo pour la valeur (PNG avec transparence recommandé, 128x128px)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="approach_value3_title" class="content-input" placeholder="Compassion">
+                            <button onclick="saveContent('approach_value3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="approach_value3_text" class="content-textarea" rows="3" placeholder="Une approche empathique..."></textarea>
+                            <button onclick="saveContent('approach_value3_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SERVICES SECTION -->
+                <div id="section-services" class="content-subsection">
+                    <h3>🎯 Section "Mes Services"</h3>
+                    
+                    <div class="content-section">
+                        <h4>En-tête de section</h4>
+                        <div class="content-item">
+                            <label>Titre de la section</label>
+                            <input type="text" id="home_expertise_title" class="content-input" placeholder="Mes Services">
+                            <button onclick="saveContent('home_expertise_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>1️⃣ Service 1 - Psychothérapie Individuelle</h4>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="service1_image" class="content-input" placeholder="service-individuel.jpg" readonly style="flex: 1;">
+                                <input type="file" id="service1_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('service1_image', 'service-individuel.jpg')">
+                                <button onclick="document.getElementById('service1_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="service1_image_upload" onclick="uploadImage('service1_image', 'service-individuel.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Sélectionnez une image de votre ordinateur (JPG, PNG, WebP)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service1_title" class="content-input" placeholder="Psychothérapie Individuelle">
+                            <button onclick="saveContent('service1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Résumé (pour page d'accueil)</label>
+                            <textarea id="service1_summary" class="content-textarea" rows="2" placeholder="Accompagnement personnalisé..."></textarea>
+                            <button onclick="saveContent('service1_summary')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>2️⃣ Service 2 - Thérapie couple/familiale/groupe</h4>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="service2_image" class="content-input" placeholder="service-couple.jpg" readonly style="flex: 1;">
+                                <input type="file" id="service2_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('service2_image', 'service-couple.jpg')">
+                                <button onclick="document.getElementById('service2_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="service2_image_upload" onclick="uploadImage('service2_image', 'service-couple.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Sélectionnez une image de votre ordinateur (JPG, PNG, WebP)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service2_title" class="content-input" placeholder="Thérapie couple/familiale/groupe">
+                            <button onclick="saveContent('service2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Résumé (pour page d'accueil)</label>
+                            <textarea id="service2_summary" class="content-textarea" rows="2" placeholder="Travail relationnel..."></textarea>
+                            <button onclick="saveContent('service2_summary')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>3️⃣ Service 3 - Analyse de la pratique</h4>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="service3_image" class="content-input" placeholder="service-analyse.jpg" readonly style="flex: 1;">
+                                <input type="file" id="service3_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('service3_image', 'service-analyse.jpg')">
+                                <button onclick="document.getElementById('service3_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="service3_image_upload" onclick="uploadImage('service3_image', 'service-analyse.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Sélectionnez une image de votre ordinateur (JPG, PNG, WebP)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service3_title" class="content-input" placeholder="Analyse de la pratique">
+                            <button onclick="saveContent('service3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Résumé (pour page d'accueil)</label>
+                            <textarea id="service3_summary" class="content-textarea" rows="2" placeholder="Supervision et analyse..."></textarea>
+                            <button onclick="saveContent('service3_summary')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h4>4️⃣ Service 4 - Intervention domicile et visioconférence</h4>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="service4_image" class="content-input" placeholder="service-visio.jpg" readonly style="flex: 1;">
+                                <input type="file" id="service4_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('service4_image', 'service-visio.jpg')">
+                                <button onclick="document.getElementById('service4_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="service4_image_upload" onclick="uploadImage('service4_image', 'service-visio.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Sélectionnez une image de votre ordinateur (JPG, PNG, WebP)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service4_title" class="content-input" placeholder="Intervention domicile et visioconférence">
+                            <button onclick="saveContent('service4_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Résumé (pour page d'accueil)</label>
+                            <textarea id="service4_summary" class="content-textarea" rows="2" placeholder="Consultations flexibles..."></textarea>
+                            <button onclick="saveContent('service4_summary')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER SECTION -->
+                <div id="section-footer" class="content-subsection">
+                    <h3>📞 Footer (Pied de page)</h3>
+                    <div class="content-section">
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="footer_title" class="content-input" placeholder="Trouche Psy">
+                            <button onclick="saveContent('footer_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Description</label>
+                            <textarea id="footer_description" class="content-textarea" rows="3" placeholder="Cabinet de psychologie..."></textarea>
+                            <button onclick="saveContent('footer_description')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Téléphone</label>
+                            <input type="tel" id="contact_phone" class="content-input" placeholder="01 23 45 67 89">
+                            <button onclick="saveContent('contact_phone')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Email</label>
+                            <input type="email" id="contact_email" class="content-input" placeholder="contact@exemple.fr">
+                            <button onclick="saveContent('contact_email')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Adresse</label>
+                            <input type="text" id="contact_address" class="content-input" placeholder="Adresse du cabinet">
+                            <button onclick="saveContent('contact_address')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert-info" style="margin-top: 2rem;">
+                    <h4>ℹ️ Guide d'utilisation</h4>
+                    <ul style="margin: 0.5rem 0 0 1.5rem;">
+                        <li>✏️ Modifiez le contenu dans les champs ci-dessus</li>
+                        <li>💾 Cliquez sur "Enregistrer" pour chaque modification</li>
+                        <li>⚡ Les changements apparaissent immédiatement sur le site</li>
+                        <li>🖼️ Pour les images : placez vos fichiers dans /public/images/ et indiquez le nom</li>
+                        <li>🔄 Actualisez la page pour recharger les valeurs depuis la base</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab: Page Présentation -->
+            <div id="tab-presentation" class="tab-content">
+                <div class="tab-header">
+                    <h2>📖 Page Présentation</h2>
+                    <p style="margin-top: 0.5rem; color: #666;">Modifiez le contenu de la page Présentation</p>
+                </div>
+
+                <div class="content-editor-grid">
+                    <!-- Header -->
+                    <div class="content-section">
+                        <h3>📄 Header</h3>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="presentation_header_title" class="content-input" placeholder="Présentation">
+                            <button onclick="saveContent('presentation_header_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Sous-titre</label>
+                            <input type="text" id="presentation_header_subtitle" class="content-input" placeholder="Découvrez mon parcours...">
+                            <button onclick="saveContent('presentation_header_subtitle')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <!-- Qui suis-je -->
+                    <div class="content-section">
+                        <h3>👤 Qui suis-je ?</h3>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="presentation_about_title" class="content-input" placeholder="Qui suis-je ?">
+                            <button onclick="saveContent('presentation_about_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Paragraphe 1</label>
+                            <textarea id="presentation_about_text1" class="content-textarea" rows="4" placeholder="Premier paragraphe..."></textarea>
+                            <button onclick="saveContent('presentation_about_text1')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Paragraphe 2</label>
+                            <textarea id="presentation_about_text2" class="content-textarea" rows="4" placeholder="Deuxième paragraphe..."></textarea>
+                            <button onclick="saveContent('presentation_about_text2')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="presentation_about_image" class="content-input" placeholder="psychologue.jpg" readonly style="flex: 1;">
+                                <input type="file" id="presentation_about_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('presentation_about_image', 'psychologue.jpg')">
+                                <button onclick="document.getElementById('presentation_about_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="presentation_about_image_upload" onclick="uploadImage('presentation_about_image', 'psychologue.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Photo professionnelle du psychologue (800x800px recommandé)
+                            </small>
+                        </div>
+                            <small style="color: #666;">📁 /public/images/</small>
+                        </div>
+                    </div>
+
+                    <!-- Formation -->
+                    <div class="content-section">
+                        <h3>🎓 Formation & Qualifications</h3>
+                        <div class="content-item">
+                            <label>Titre de section</label>
+                            <input type="text" id="presentation_formation_title" class="content-input" placeholder="Formation & Qualifications">
+                            <button onclick="saveContent('presentation_formation_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        
+                        <h4 style="margin-top: 1.5rem;">Formation 1</h4>
+                        <div class="content-item">
+                            <label>Année</label>
+                            <input type="text" id="formation1_year" class="content-input" placeholder="2015-2020">
+                            <button onclick="saveContent('formation1_year')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="formation1_title" class="content-input" placeholder="Master 2 en Psychologie">
+                            <button onclick="saveContent('formation1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Description</label>
+                            <input type="text" id="formation1_description" class="content-input" placeholder="Université...">
+                            <button onclick="saveContent('formation1_description')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Formation 2</h4>
+                        <div class="content-item">
+                            <label>Année</label>
+                            <input type="text" id="formation2_year" class="content-input">
+                            <button onclick="saveContent('formation2_year')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="formation2_title" class="content-input">
+                            <button onclick="saveContent('formation2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Description</label>
+                            <input type="text" id="formation2_description" class="content-input">
+                            <button onclick="saveContent('formation2_description')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Formation 3</h4>
+                        <div class="content-item">
+                            <label>Année</label>
+                            <input type="text" id="formation3_year" class="content-input">
+                            <button onclick="saveContent('formation3_year')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="formation3_title" class="content-input">
+                            <button onclick="saveContent('formation3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Description</label>
+                            <input type="text" id="formation3_description" class="content-input">
+                            <button onclick="saveContent('formation3_description')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Formation 4</h4>
+                        <div class="content-item">
+                            <label>Année</label>
+                            <input type="text" id="formation4_year" class="content-input">
+                            <button onclick="saveContent('formation4_year')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="formation4_title" class="content-input">
+                            <button onclick="saveContent('formation4_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Description</label>
+                            <input type="text" id="formation4_description" class="content-input">
+                            <button onclick="saveContent('formation4_description')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <!-- Philosophie -->
+                    <div class="content-section">
+                        <h3>💭 Ma Philosophie</h3>
+                        <div class="content-item">
+                            <label>Titre de section</label>
+                            <input type="text" id="presentation_philosophy_title" class="content-input" placeholder="Ma Philosophie">
+                            <button onclick="saveContent('presentation_philosophy_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Philosophie 1</h4>
+                        <div class="content-item">
+                            <label>Icône (émoji)</label>
+                            <input type="text" id="philosophy1_icon" class="content-input" placeholder="🌱">
+                            <button onclick="saveContent('philosophy1_icon')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="philosophy1_title" class="content-input">
+                            <button onclick="saveContent('philosophy1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="philosophy1_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('philosophy1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Philosophie 2</h4>
+                        <div class="content-item">
+                            <label>Icône (émoji)</label>
+                            <input type="text" id="philosophy2_icon" class="content-input" placeholder="🤝">
+                            <button onclick="saveContent('philosophy2_icon')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="philosophy2_title" class="content-input">
+                            <button onclick="saveContent('philosophy2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="philosophy2_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('philosophy2_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Philosophie 3</h4>
+                        <div class="content-item">
+                            <label>Icône (émoji)</label>
+                            <input type="text" id="philosophy3_icon" class="content-input" placeholder="🎯">
+                            <button onclick="saveContent('philosophy3_icon')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="philosophy3_title" class="content-input">
+                            <button onclick="saveContent('philosophy3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="philosophy3_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('philosophy3_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Page Interventions/Tarif -->
+            <div id="tab-interventions" class="tab-content">
+                <div class="tab-header">
+                    <h2>💼 Page Interventions & Tarifs</h2>
+                    <p style="margin-top: 0.5rem; color: #666;">Modifiez le contenu de la page Interventions</p>
+                </div>
+
+                <div class="content-editor-grid">
+                    <!-- Header -->
+                    <div class="content-section">
+                        <h3>📄 Header</h3>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="interventions_header_title" class="content-input" placeholder="Mes Interventions">
+                            <button onclick="saveContent('interventions_header_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Sous-titre</label>
+                            <input type="text" id="interventions_header_subtitle" class="content-input" placeholder="Des accompagnements adaptés...">
+                            <button onclick="saveContent('interventions_header_subtitle')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <!-- Services détaillés -->
+                    <div class="content-section">
+                        <h3>🔍 Service 1 - Psychothérapie Individuelle</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <input type="text" id="service_detail1_image" class="content-input" placeholder="psychotherapie-detail.jpg">
+                            <button onclick="saveContent('service_detail1_image')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service_detail1_title" class="content-input">
+                            <button onclick="saveContent('service_detail1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Introduction</label>
+                            <textarea id="service_detail1_intro" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('service_detail1_intro')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Pour qui ? (séparé par |)</label>
+                            <textarea id="service_detail1_for_who" class="content-textarea" rows="3" placeholder="Item 1|Item 2|Item 3"></textarea>
+                            <button onclick="saveContent('service_detail1_for_who')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre section "Comment"</label>
+                            <input type="text" id="service_detail1_how_title" class="content-input">
+                            <button onclick="saveContent('service_detail1_how_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte "Comment"</label>
+                            <textarea id="service_detail1_how_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail1_how_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>🔍 Service 2 - Thérapie Couple/Familiale</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <input type="text" id="service_detail2_image" class="content-input">
+                            <button onclick="saveContent('service_detail2_image')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service_detail2_title" class="content-input">
+                            <button onclick="saveContent('service_detail2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Introduction</label>
+                            <textarea id="service_detail2_intro" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('service_detail2_intro')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Pour qui ? (séparé par |)</label>
+                            <textarea id="service_detail2_for_who" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail2_for_who')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre section "Comment"</label>
+                            <input type="text" id="service_detail2_how_title" class="content-input">
+                            <button onclick="saveContent('service_detail2_how_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte "Comment"</label>
+                            <textarea id="service_detail2_how_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail2_how_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>🔍 Service 3 - Gestion du Stress</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <input type="text" id="service_detail3_image" class="content-input">
+                            <button onclick="saveContent('service_detail3_image')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service_detail3_title" class="content-input">
+                            <button onclick="saveContent('service_detail3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Introduction</label>
+                            <textarea id="service_detail3_intro" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('service_detail3_intro')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Techniques proposées (séparé par |)</label>
+                            <textarea id="service_detail3_for_who" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail3_for_who')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre section bénéfices</label>
+                            <input type="text" id="service_detail3_how_title" class="content-input">
+                            <button onclick="saveContent('service_detail3_how_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte bénéfices</label>
+                            <textarea id="service_detail3_how_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail3_how_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>🔍 Service 4 - Développement Personnel</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <input type="text" id="service_detail4_image" class="content-input">
+                            <button onclick="saveContent('service_detail4_image')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="service_detail4_title" class="content-input">
+                            <button onclick="saveContent('service_detail4_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Introduction</label>
+                            <textarea id="service_detail4_intro" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('service_detail4_intro')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Pour qui ? (séparé par |)</label>
+                            <textarea id="service_detail4_for_who" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail4_for_who')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre section "Comment"</label>
+                            <input type="text" id="service_detail4_how_title" class="content-input">
+                            <button onclick="saveContent('service_detail4_how_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte "Comment"</label>
+                            <textarea id="service_detail4_how_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('service_detail4_how_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <!-- Tarifs -->
+                    <div class="content-section">
+                        <h3>💰 Tarifs</h3>
+                        <div class="content-item">
+                            <label>Titre de section</label>
+                            <input type="text" id="tarifs_title" class="content-input" placeholder="Tarifs & Modalités">
+                            <button onclick="saveContent('tarifs_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Tarif 1</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="tarif1_title" class="content-input">
+                            <button onclick="saveContent('tarif1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Prix</label>
+                            <input type="text" id="tarif1_price" class="content-input" placeholder="60€">
+                            <button onclick="saveContent('tarif1_price')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Durée</label>
+                            <input type="text" id="tarif1_duration" class="content-input" placeholder="50 minutes">
+                            <button onclick="saveContent('tarif1_duration')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Caractéristiques (séparé par |)</label>
+                            <input type="text" id="tarif1_features" class="content-input" placeholder="Item 1|Item 2|Item 3">
+                            <button onclick="saveContent('tarif1_features')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Tarif 2 (Mis en avant)</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="tarif2_title" class="content-input">
+                            <button onclick="saveContent('tarif2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Prix</label>
+                            <input type="text" id="tarif2_price" class="content-input">
+                            <button onclick="saveContent('tarif2_price')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Durée</label>
+                            <input type="text" id="tarif2_duration" class="content-input">
+                            <button onclick="saveContent('tarif2_duration')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Caractéristiques (séparé par |)</label>
+                            <input type="text" id="tarif2_features" class="content-input">
+                            <button onclick="saveContent('tarif2_features')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Tarif 3</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="tarif3_title" class="content-input">
+                            <button onclick="saveContent('tarif3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Prix</label>
+                            <input type="text" id="tarif3_price" class="content-input">
+                            <button onclick="saveContent('tarif3_price')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Durée</label>
+                            <input type="text" id="tarif3_duration" class="content-input">
+                            <button onclick="saveContent('tarif3_duration')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Caractéristiques (séparé par |)</label>
+                            <input type="text" id="tarif3_features" class="content-input">
+                            <button onclick="saveContent('tarif3_features')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">Informations légales</h4>
+                        <div class="content-item">
+                            <label>Remboursement</label>
+                            <textarea id="tarifs_info_refund" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('tarifs_info_refund')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Annulation</label>
+                            <textarea id="tarifs_info_cancellation" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('tarifs_info_cancellation')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Mon Parcours Psy -->
+            <div id="tab-parcours" class="tab-content">
+                <div class="tab-header">
+                    <h2>📋 Page Mon Parcours Psy - Remboursements</h2>
+                    <p style="margin-top: 0.5rem; color: #666;">Modifiez le contenu de la page Mon Parcours Psy</p>
+                </div>
+
+                <div class="content-editor-grid">
+                    <div class="content-section">
+                        <h3>📄 Header</h3>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_header_title" class="content-input">
+                            <button onclick="saveContent('parcours_header_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Sous-titre</label>
+                            <input type="text" id="parcours_header_subtitle" class="content-input">
+                            <button onclick="saveContent('parcours_header_subtitle')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>💚 Introduction</h3>
+                        <div class="content-item">
+                            <label>Icône (émoji)</label>
+                            <input type="text" id="parcours_intro_icon" class="content-input" placeholder="💚">
+                            <button onclick="saveContent('parcours_intro_icon')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_intro_title" class="content-input">
+                            <button onclick="saveContent('parcours_intro_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="parcours_intro_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('parcours_intro_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>🔢 Étapes du dispositif</h3>
+                        <div class="content-item">
+                            <label>Titre de section</label>
+                            <input type="text" id="parcours_steps_title" class="content-input">
+                            <button onclick="saveContent('parcours_steps_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Étape 1</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_step1_title" class="content-input">
+                            <button onclick="saveContent('parcours_step1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="parcours_step1_text" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('parcours_step1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Étape 2</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_step2_title" class="content-input">
+                            <button onclick="saveContent('parcours_step2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="parcours_step2_text" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('parcours_step2_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Étape 3</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_step3_title" class="content-input">
+                            <button onclick="saveContent('parcours_step3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="parcours_step3_text" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('parcours_step3_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Étape 4</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_step4_title" class="content-input">
+                            <button onclick="saveContent('parcours_step4_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="parcours_step4_text" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('parcours_step4_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>💰 Tarifs</h3>
+                        <div class="content-item">
+                            <label>Titre de section</label>
+                            <input type="text" id="parcours_tarifs_title" class="content-input">
+                            <button onclick="saveContent('parcours_tarifs_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Tarif 1 - Évaluation</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_tarif1_title" class="content-input">
+                            <button onclick="saveContent('parcours_tarif1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Prix</label>
+                            <input type="text" id="parcours_tarif1_price" class="content-input" placeholder="40€">
+                            <button onclick="saveContent('parcours_tarif1_price')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <input type="text" id="parcours_tarif1_text" class="content-input">
+                            <button onclick="saveContent('parcours_tarif1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Tarif 2 - Suivi</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_tarif2_title" class="content-input">
+                            <button onclick="saveContent('parcours_tarif2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Prix</label>
+                            <input type="text" id="parcours_tarif2_price" class="content-input" placeholder="30€">
+                            <button onclick="saveContent('parcours_tarif2_price')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <input type="text" id="parcours_tarif2_text" class="content-input">
+                            <button onclick="saveContent('parcours_tarif2_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>✅ Conditions & Infos</h3>
+                        <div class="content-item">
+                            <label>Titre conditions</label>
+                            <input type="text" id="parcours_conditions_title" class="content-input">
+                            <button onclick="saveContent('parcours_conditions_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Liste conditions (séparé par |)</label>
+                            <textarea id="parcours_conditions_list" class="content-textarea" rows="3" placeholder="Condition 1|Condition 2|..."></textarea>
+                            <button onclick="saveContent('parcours_conditions_list')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <div class="content-item">
+                            <label>Titre alerte</label>
+                            <input type="text" id="parcours_alert_title" class="content-input" placeholder="📋 Important">
+                            <button onclick="saveContent('parcours_alert_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte alerte</label>
+                            <textarea id="parcours_alert_text" class="content-textarea" rows="3"></textarea>
+                            <button onclick="saveContent('parcours_alert_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <div class="content-item">
+                            <label>Titre "Plus d'infos"</label>
+                            <input type="text" id="parcours_more_title" class="content-input">
+                            <button onclick="saveContent('parcours_more_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte "Plus d'infos"</label>
+                            <textarea id="parcours_more_text" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('parcours_more_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>URL Ameli</label>
+                            <input type="url" id="parcours_more_url" class="content-input" placeholder="https://...">
+                            <button onclick="saveContent('parcours_more_url')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>📊 Sidebar</h3>
+                        <h4>Carte 1 - Aide</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_sidebar1_title" class="content-input">
+                            <button onclick="saveContent('parcours_sidebar1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte</label>
+                            <textarea id="parcours_sidebar1_text" class="content-textarea" rows="2"></textarea>
+                            <button onclick="saveContent('parcours_sidebar1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <h4 style="margin-top: 1rem;">Carte 2 - En bref</h4>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="parcours_sidebar2_title" class="content-input">
+                            <button onclick="saveContent('parcours_sidebar2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <div class="content-item">
+                            <label>Fait 1 - Nombre</label>
+                            <input type="text" id="parcours_fact1_number" class="content-input" placeholder="8 séances">
+                            <button onclick="saveContent('parcours_fact1_number')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Fait 1 - Texte</label>
+                            <input type="text" id="parcours_fact1_text" class="content-input">
+                            <button onclick="saveContent('parcours_fact1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <div class="content-item">
+                            <label>Fait 2 - Nombre</label>
+                            <input type="text" id="parcours_fact2_number" class="content-input" placeholder="60%">
+                            <button onclick="saveContent('parcours_fact2_number')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Fait 2 - Texte</label>
+                            <input type="text" id="parcours_fact2_text" class="content-input">
+                            <button onclick="saveContent('parcours_fact2_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+
+                        <div class="content-item">
+                            <label>Fait 3 - Nombre</label>
+                            <input type="text" id="parcours_fact3_number" class="content-input" placeholder="40%">
+                            <button onclick="saveContent('parcours_fact3_number')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Fait 3 - Texte</label>
+                            <input type="text" id="parcours_fact3_text" class="content-input">
+                            <button onclick="saveContent('parcours_fact3_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Ressources -->
+            <div id="tab-ressources" class="tab-content">
+                <div class="tab-header">
+                    <h2>📚 Page Ressources - Articles de blog</h2>
+                    <p style="margin-top: 0.5rem; color: #666;">Modifiez le contenu de la page Ressources</p>
+                </div>
+
+                <div class="content-editor-grid">
+                    <div class="content-section">
+                        <h3>📄 Header</h3>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="ressources_header_title" class="content-input">
+                            <button onclick="saveContent('ressources_header_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Sous-titre</label>
+                            <input type="text" id="ressources_header_subtitle" class="content-input">
+                            <button onclick="saveContent('ressources_header_subtitle')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>📝 Article 1</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="article1_image" class="content-input" placeholder="article-1.jpg" readonly style="flex: 1;">
+                                <input type="file" id="article1_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('article1_image', 'article-1.jpg')">
+                                <button onclick="document.getElementById('article1_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="article1_image_upload" onclick="uploadImage('article1_image', 'article-1.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Image d'illustration pour l'article (800x600px recommandé)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Date</label>
+                            <input type="text" id="article1_date" class="content-input" placeholder="15 Janvier 2026">
+                            <button onclick="saveContent('article1_date')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Catégorie</label>
+                            <input type="text" id="article1_category" class="content-input" placeholder="Santé mentale">
+                            <button onclick="saveContent('article1_category')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="article1_title" class="content-input">
+                            <button onclick="saveContent('article1_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte (paragraphes séparés par |)</label>
+                            <textarea id="article1_text" class="content-textarea" rows="5" placeholder="Paragraphe 1|Paragraphe 2|Paragraphe 3"></textarea>
+                            <button onclick="saveContent('article1_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Tags (séparés par |)</label>
+                            <input type="text" id="article1_tags" class="content-input" placeholder="#tag1|#tag2|#tag3">
+                            <button onclick="saveContent('article1_tags')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>📝 Article 2</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="article2_image" class="content-input" placeholder="article-2.jpg" readonly style="flex: 1;">
+                                <input type="file" id="article2_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('article2_image', 'article-2.jpg')">
+                                <button onclick="document.getElementById('article2_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="article2_image_upload" onclick="uploadImage('article2_image', 'article-2.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Image d'illustration pour l'article (800x600px recommandé)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Date</label>
+                            <input type="text" id="article2_date" class="content-input">
+                            <button onclick="saveContent('article2_date')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Catégorie</label>
+                            <input type="text" id="article2_category" class="content-input">
+                            <button onclick="saveContent('article2_category')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="article2_title" class="content-input">
+                            <button onclick="saveContent('article2_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte (paragraphes séparés par |)</label>
+                            <textarea id="article2_text" class="content-textarea" rows="5"></textarea>
+                            <button onclick="saveContent('article2_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Tags (séparés par |)</label>
+                            <input type="text" id="article2_tags" class="content-input">
+                            <button onclick="saveContent('article2_tags')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>📝 Article 3</h3>
+                        <div class="content-item">
+                            <label>Image</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" id="article3_image" class="content-input" placeholder="article-3.jpg" readonly style="flex: 1;">
+                                <input type="file" id="article3_image_file" accept="image/*" style="display: none;" onchange="handleImageSelect('article3_image', 'article-3.jpg')">
+                                <button onclick="document.getElementById('article3_image_file').click()" class="btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">
+                                    📁 Parcourir
+                                </button>
+                                <button id="article3_image_upload" onclick="uploadImage('article3_image', 'article-3.jpg')" class="btn-primary" style="padding: 0.5rem 1rem; display: none; white-space: nowrap;">
+                                    ⬆️ Uploader
+                                </button>
+                            </div>
+                            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                                💡 Image d'illustration pour l'article (800x600px recommandé)
+                            </small>
+                        </div>
+                        <div class="content-item">
+                            <label>Date</label>
+                            <input type="text" id="article3_date" class="content-input">
+                            <button onclick="saveContent('article3_date')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Catégorie</label>
+                            <input type="text" id="article3_category" class="content-input">
+                            <button onclick="saveContent('article3_category')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Titre</label>
+                            <input type="text" id="article3_title" class="content-input">
+                            <button onclick="saveContent('article3_title')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Texte (paragraphes séparés par |)</label>
+                            <textarea id="article3_text" class="content-textarea" rows="5"></textarea>
+                            <button onclick="saveContent('article3_text')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                        <div class="content-item">
+                            <label>Tags (séparés par |)</label>
+                            <input type="text" id="article3_tags" class="content-input">
+                            <button onclick="saveContent('article3_tags')" class="btn-save">💾 Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Ajouter un créneau -->
+    <div id="modalAddSlot" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ajouter des créneaux</h2>
+                <button class="modal-close" onclick="closeModal('modalAddSlot')">&times;</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="switchModalTab('simple')">Créneau simple</button>
+                <button class="modal-tab" onclick="switchModalTab('recurring')">Créneaux récurrents</button>
+            </div>
+            <div class="modal-body">
+                <!-- Simple Slot Form -->
+                <form id="simpleSlotForm" class="modal-tab-content active" onsubmit="createSimpleSlot(event)">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="simpleDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Heure</label>
+                        <input type="time" id="simpleTime" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Créer le créneau</button>
+                </form>
+
+                <!-- Recurring Slots Form -->
+                <form id="recurringSlotForm" class="modal-tab-content" onsubmit="createRecurringSlots(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date de début</label>
+                            <input type="date" id="recurringStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date de fin</label>
+                            <input type="date" id="recurringEndDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jours de la semaine</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="days" value="1"> Lundi</label>
+                            <label><input type="checkbox" name="days" value="2"> Mardi</label>
+                            <label><input type="checkbox" name="days" value="3"> Mercredi</label>
+                            <label><input type="checkbox" name="days" value="4"> Jeudi</label>
+                            <label><input type="checkbox" name="days" value="5"> Vendredi</label>
+                            <label><input type="checkbox" name="days" value="6"> Samedi</label>
+                            <label><input type="checkbox" name="days" value="0"> Dimanche</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Heures (une par ligne)</label>
+                        <textarea id="recurringTimes" rows="5" placeholder="09:00&#10;10:00&#10;11:00&#10;14:00&#10;15:00" required></textarea>
+                        <small>Entrez les heures au format HH:MM, une par ligne</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Créer les créneaux récurrents</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Bloquer une période -->
+    <div id="modalBlockDates" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Bloquer une période</h2>
+                <button class="modal-close" onclick="closeModal('modalBlockDates')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="blockDates(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date de début</label>
+                            <input type="date" id="blockStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date de fin</label>
+                            <input type="date" id="blockEndDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Raison</label>
+                        <input type="text" id="blockReason" placeholder="Ex: Vacances, Formation, etc.">
+                    </div>
+                    <button type="submit" class="btn-primary">Bloquer la période</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

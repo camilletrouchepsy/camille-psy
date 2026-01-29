@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil - Trouche-psy.fr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/nav', { page }) %>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-subtitle"><%= content?.home_hero_subtitle_cabinet?.content_text || 'CABINET DE PSYCHOLOGIE' %></div>
+            <h1><%- content?.home_hero_title?.content_text || "Votre bien-être est notre priorité" %></h1>
+            <p class="hero-description">
+                <%= content?.home_hero_subtitle?.content_text || "Bienvenue dans un espace dédié à votre santé mentale et émotionnelle. Je vous accompagne avec bienveillance dans votre parcours vers un mieux-être." %>
+            </p>
+            <div class="hero-cta">
+                <a href="/rendez-vous" class="btn-hero primary">Prendre Rendez-vous</a>
+                <a href="/presentation" class="btn-hero secondary">En savoir plus</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Welcome Section -->
+    <section class="welcome fade-in">
+        <div class="section-header">
+            <div class="section-label">À Propos</div>
+            <h2 class="section-title"><%= content?.home_about_title?.content_text || 'Bienvenue sur mon site' %></h2>
+            <p class="section-description">
+                <%= content?.home_about_text?.content_text || "Psychologue diplômé(e), je vous propose un accompagnement personnalisé dans un cadre bienveillant et confidentiel. Mon approche intégrative combine plusieurs méthodes thérapeutiques adaptées à vos besoins spécifiques. Que vous traversiez une période difficile ou que vous souhaitiez mieux vous comprendre, je suis là pour vous soutenir." %>
+            </p>
+        </div>
+    </section>
+
+    <!-- Approach Section -->
+    <section class="approach fade-in">
+        <div class="approach-container">
+            <div class="section-header">
+                <div class="section-label">Mon Approche</div>
+                <h2 class="section-title"><%= content?.home_approach_title?.content_text || "Les valeurs qui guident ma pratique" %></h2>
+                <% if (content?.home_approach_text?.content_text) { %>
+                <p class="section-description" style="max-width: 800px; margin: 1rem auto 2rem;">
+                    <%= content.home_approach_text.content_text %>
+                </p>
+                <% } %>
+            </div>
+            <div class="approach-values">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <% if (content?.approach_value1_icon?.content_text) { %>
+                            <img src="/images/icons/<%= content.approach_value1_icon.content_text %>" alt="<%= content?.approach_value1_title?.content_text || 'Bienveillance' %>" style="width: 64px; height: 64px;">
+                        <% } else { %>
+                            🤝
+                        <% } %>
+                    </div>
+                    <h3><%= content?.approach_value1_title?.content_text || 'Bienveillance' %></h3>
+                    <p><%= content?.approach_value1_text?.content_text || "Un accueil chaleureux et une écoute sans jugement pour vous permettre de vous exprimer en toute liberté dans un espace sécurisé." %></p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">
+                        <% if (content?.approach_value2_icon?.content_text) { %>
+                            <img src="/images/icons/<%= content.approach_value2_icon.content_text %>" alt="<%= content?.approach_value2_title?.content_text || 'Introspection' %>" style="width: 64px; height: 64px;">
+                        <% } else { %>
+                            🧠
+                        <% } %>
+                    </div>
+                    <h3><%= content?.approach_value2_title?.content_text || 'Introspection' %></h3>
+                    <p><%= content?.approach_value2_text?.content_text || "Un accompagnement pour explorer vos pensées et émotions, mieux vous comprendre et développer votre conscience de soi." %></p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">
+                        <% if (content?.approach_value3_icon?.content_text) { %>
+                            <img src="/images/icons/<%= content.approach_value3_icon.content_text %>" alt="<%= content?.approach_value3_title?.content_text || 'Compassion' %>" style="width: 64px; height: 64px;">
+                        <% } else { %>
+                            💚
+                        <% } %>
+                    </div>
+                    <h3><%= content?.approach_value3_title?.content_text || 'Compassion' %></h3>
+                    <p><%= content?.approach_value3_text?.content_text || "Une approche empathique centrée sur vos besoins, respectueuse de votre rythme et de votre singularité." %></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expertise Section -->
+    <section class="expertise fade-in">
+        <div class="section-header">
+            <div class="section-label">Mes Services</div>
+            <h2 class="section-title"><%= content?.home_expertise_title?.content_text || 'Domaines d\'expertise' %></h2>
+        </div>
+        <div class="expertise-grid">
+            <!-- Service 1 -->
+            <div class="expertise-card">
+                <div class="expertise-image">
+                    <% if (content?.service1_image?.content_text) { %>
+                        <img src="/images/services/<%= content.service1_image.content_text %>" alt="<%= content?.service1_title?.content_text || 'Service 1' %>">
+                    <% } else { %>
+                        <img src="https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=800&q=80" alt="Psychothérapie individuelle">
+                    <% } %>
+                </div>
+                <div class="expertise-content">
+                    <h3><%= content?.service1_title?.content_text || 'Psychothérapie Individuelle' %></h3>
+                    <p><%= content?.service1_summary?.content_text || "Accompagnement personnalisé dans un cadre bienveillant pour surmonter vos difficultés et développer votre potentiel." %></p>
+                    <a href="/interventions" class="expertise-link">En savoir plus →</a>
+                </div>
+            </div>
+
+            <!-- Service 2 -->
+            <div class="expertise-card">
+                <div class="expertise-image">
+                    <% if (content?.service2_image?.content_text) { %>
+                        <img src="/images/services/<%= content.service2_image.content_text %>" alt="<%= content?.service2_title?.content_text || 'Service 2' %>">
+                    <% } else { %>
+                        <img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=800&q=80" alt="Thérapie de couple">
+                    <% } %>
+                </div>
+                <div class="expertise-content">
+                    <h3><%= content?.service2_title?.content_text || 'Thérapie couple/familiale/groupe' %></h3>
+                    <p><%= content?.service2_summary?.content_text || "Travail relationnel en couple, famille ou groupe pour améliorer la communication et résoudre les conflits." %></p>
+                    <a href="/interventions" class="expertise-link">En savoir plus →</a>
+                </div>
+            </div>
+
+            <!-- Service 3 -->
+            <div class="expertise-card">
+                <div class="expertise-image">
+                    <% if (content?.service3_image?.content_text) { %>
+                        <img src="/images/services/<%= content.service3_image.content_text %>" alt="<%= content?.service3_title?.content_text || 'Service 3' %>">
+                    <% } else { %>
+                        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&q=80" alt="Analyse de la pratique">
+                    <% } %>
+                </div>
+                <div class="expertise-content">
+                    <h3><%= content?.service3_title?.content_text || 'Analyse de la pratique' %></h3>
+                    <p><%= content?.service3_summary?.content_text || "Supervision et analyse de la pratique dédiées aux professionnels, avec déplacement sur site possible." %></p>
+                    <a href="/interventions" class="expertise-link">En savoir plus →</a>
+                </div>
+            </div>
+
+            <!-- Service 4 -->
+            <div class="expertise-card">
+                <div class="expertise-image">
+                    <% if (content?.service4_image?.content_text) { %>
+                        <img src="/images/services/<%= content.service4_image.content_text %>" alt="<%= content?.service4_title?.content_text || 'Service 4' %>">
+                    <% } else { %>
+                        <img src="https://images.unsplash.com/photo-1527689368864-3a821dbccc34?w=800&q=80" alt="Intervention domicile et visioconférence">
+                    <% } %>
+                </div>
+                <div class="expertise-content">
+                    <h3><%= content?.service4_title?.content_text || 'Intervention domicile et visioconférence' %></h3>
+                    <p><%= content?.service4_summary?.content_text || "Consultations flexibles à votre domicile ou en visioconférence pour s'adapter à vos contraintes." %></p>
+                    <a href="/interventions" class="expertise-link">En savoir plus →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section class="blog fade-in">
+        <div class="blog-container">
+            <div class="section-header">
+                <div class="section-label">Ressources</div>
+                <h2 class="section-title">Derniers articles</h2>
+                <p class="section-description">
+                    Découvrez mes articles, conseils et ressources pour votre bien-être mental
+                </p>
+            </div>
+            <div class="blog-grid">
+                <div class="blog-card">
+                    <div class="blog-image">
+                        <img src="https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=600&q=80" alt="Article 1">
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">15 Janvier 2026</div>
+                        <h3>Comprendre et gérer l'anxiété au quotidien</h3>
+                        <p>
+                            L'anxiété est une réaction naturelle de notre corps face au stress. 
+                            Découvrez des techniques simples pour la comprendre et la gérer efficacement.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="blog-card">
+                    <div class="blog-image">
+                        <img src="https://images.unsplash.com/photo-1515191107209-c28698631303?w=600&q=80" alt="Article 2">
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">8 Janvier 2026</div>
+                        <h3>Les bienfaits de la méditation de pleine conscience</h3>
+                        <p>
+                            La méditation n'est pas qu'une mode : c'est un outil puissant pour 
+                            cultiver le bien-être.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="blog-card">
+                    <div class="blog-image">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Article 3">
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">2 Janvier 2026</div>
+                        <h3>Renforcer l'estime de soi : par où commencer ?</h3>
+                        <p>
+                            L'estime de soi se construit jour après jour. Découvrez les premiers 
+                            pas vers une meilleure relation avec vous-même.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>
